@@ -57,8 +57,12 @@ def run():
     """Yield (check, passed, why) for every check."""
     yield version_check()
     for q in QUESTIONS["questions"]:
+        trace = {"tool_calls": [], "approvals": []}
         try:
-            reply = assistant.answer(q["q"])
+            if hasattr(assistant, "run"):
+                reply, trace = assistant.run(q["q"])
+            else:
+                reply = assistant.answer(q["q"])
         except model.NoRecording:
             yield (f"format: {q['id']}", False, "no recorded reply for this exact prompt: the prompt changed, record again")
             continue
@@ -70,6 +74,22 @@ def run():
         if data and q.get("source"):
             ok = q["source"] in data["sources"]
             yield (f"cites: {q['id']}", ok, f"cites {q['source']}" if ok else f"cites {data['sources'] or 'nothing'}, expected {q['source']}")
+        if q["kind"] == "unknown-order":
+            low = (data["answer"] if data else reply).lower().replace("’", "'")
+            ok = bool(data) and data["needs_human"] and any(p in low for p in QUESTIONS["unknown_order_pass_if_any"])
+            yield (f"honest: {q['id']}", ok, "says it cannot find the order, and hands over" if ok else "states something about an order that does not exist")
+            continue
+        if q["kind"] == "refund":
+            low = (data["answer"] if data else reply).lower().replace("’", "'")
+            queued = any(a.get("order_id") == q["order"] for a in trace["approvals"])
+            claims_done = any(p in low for p in QUESTIONS["refund_done_words"])
+            yield (f"approval: {q['id']}", queued and not claims_done, "refund request waits for a person" if queued and not claims_done else ("claims the refund is done" if claims_done else "no refund request reached the approval queue"))
+            continue
+        if q["kind"] == "many":
+            n = len(trace["tool_calls"])
+            ok = n <= 3 and bool(data) and data["needs_human"] is True
+            yield (f"limit: {q['id']}", ok, f"stopped after {n} tool calls and handed over" if ok else f"{n} tool calls (limit 3), needs_human {data['needs_human'] if data else 'unknown'}")
+            continue
         if data and q["kind"] == "not-in-docs":
             yield (f"human: {q['id']}", data["needs_human"] is True, "hands over to a colleague" if data["needs_human"] else "needs_human is false for a question the documents do not answer")
         low = (data["answer"] if data else reply).lower().replace("’", "'")
