@@ -4,6 +4,7 @@ import json
 
 CATEGORIES = {"orders", "shipping", "returns", "warranty", "products", "other"}
 FIELDS = {"answer": str, "category": str, "needs_human": bool, "sources": list}
+OPTIONAL = {"refund_order_id": (str, type(None))}       # the refund form field (module 4)
 
 
 def read_tool_call(reply):
@@ -29,12 +30,15 @@ def read(reply):
     missing = [f for f in FIELDS if f not in data]
     if missing:
         return None, f"missing field(s): {', '.join(missing)}"
-    extra = [f for f in data if f not in FIELDS]
+    extra = [f for f in data if f not in FIELDS and f not in OPTIONAL]
     if extra:
         return None, f"unexpected field(s): {', '.join(extra)}"
     for f, kind in FIELDS.items():
         if not isinstance(data[f], kind):
             return None, f"{f} must be {kind.__name__}"
+    for f, kinds in OPTIONAL.items():
+        if f in data and not isinstance(data[f], kinds):
+            return None, f"{f} must be text or null"
     if data["category"] not in CATEGORIES:
         return None, f"category {data['category']!r} is not one of {sorted(CATEGORIES)}"
     return data, None

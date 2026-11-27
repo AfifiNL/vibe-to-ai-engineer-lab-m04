@@ -4,6 +4,12 @@ Every change to `prompts/support.md` raises its `version:` line and gets an entr
 `python3 check.py` prints for the new brief. The check fails when the brief no longer matches its entry, so a brief
 changed without a note cannot pass.
 
+## version 5 — 27 Nov 2026 — fingerprint 5d631f0b114e
+- From agent to workflow. The model no longer asks for tools: the code looks up the orders a question names (at most
+  three) and adds the records to the message; the answer has a refund field, and the code files the request for a
+  person. Reason: the agent version (tag `agent`) skipped a lookup, claimed to have passed on a refund it never filed,
+  and promised to check more orders later.
+
 ## version 4 — 27 Nov 2026 — fingerprint 999f0b2413a0
 - A second tool, request_refund, which only queues a request for a person; the brief says a refund is never done by
   the assistant and must not be described as done. At most three tool requests per question.

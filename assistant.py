@@ -1,10 +1,11 @@
-"""Larkfield support assistant, version 5: order lookup and refund requests through tools; refunds wait for a person, and a question may use at most three tools.
+"""Larkfield support assistant, version 6: a fixed workflow: the code looks up named orders (at most three) and files refund requests from the answer's refund field; refunds wait for a person.
 
 It still pastes every shop document into every question (module 3 fixes that), but it may now say it does not know.
 """
 from pathlib import Path
 
 import json
+import re
 
 import contract
 import model
@@ -25,28 +26,37 @@ def build_prompt(question):
     return SYSTEM, messages
 
 
-MAX_TOOL_CALLS = 3      # a question may use at most three tools; then a person takes over
+MAX_LOOKUPS = 3         # a question may look up at most three orders; the rest goes to a person
+ORDER_RE = re.compile(r"\bLL\d{5}\b")
 
 
 def run(question):
-    """Ask, let the model request tools, run the allowed ones, and return (final reply, trace)."""
+    """A fixed workflow: the code looks up the orders the question names (at most three), the model writes the answer
+    from the documents and the records, and the code files a refund request when the model fills the refund field.
+    The model never calls anything itself. Returns (final reply, trace)."""
     system, messages = build_prompt(question)
     tools.APPROVALS.clear()
     trace = {"tool_calls": [], "approvals": tools.APPROVALS}
-    while True:
-        raw = model.ask(system, messages)
-        call = contract.read_tool_call(raw)
-        if call is None:
-            return raw, trace
-        if len(trace["tool_calls"]) >= MAX_TOOL_CALLS:
-            stop = dict(SAFE, answer="Thank you for your message. This needs more checks than I can do here, so a colleague will reply to you by email.")
-            return json.dumps(stop), trace
-        name = call.get("name")
-        args = {k: v for k, v in call.items() if k != "name"}
-        result = tools.TOOLS[name](**args) if name in tools.TOOLS else {"error": f"tool {name!r} is not allowed"}
-        trace["tool_calls"].append({"name": name, "args": args, "result": result})
-        messages = messages + [{"role": "assistant", "content": raw},
-                               {"role": "user", "content": "Tool result: " + json.dumps(result)}]
+    ids = list(dict.fromkeys(ORDER_RE.findall(question.upper())))
+    records = []
+    for order_id in ids[:MAX_LOOKUPS]:
+        result = tools.lookup_order(order_id)
+        trace["tool_calls"].append({"name": "lookup_order", "args": {"order_id": order_id}, "result": result})
+        records.append(result)
+    if ids:
+        note = "Order records for this question:\n" + json.dumps(records)
+        if ids[MAX_LOOKUPS:]:
+            note += f"\nNot looked up (limit of {MAX_LOOKUPS} per question): {', '.join(ids[MAX_LOOKUPS:])}. A colleague will check those."
+        messages = [{"role": "user", "content": messages[0]["content"] + "\n\n" + note}]
+    raw = model.ask(system, messages)
+    data, problem = contract.read(raw)
+    if data is None:
+        return raw, trace
+    if data.get("refund_order_id"):
+        tools.request_refund(data["refund_order_id"], reason=question[:120])
+    if ids[MAX_LOOKUPS:] or any(not r["found"] for r in records):
+        data["needs_human"] = True              # the code decides this, not the model
+    return json.dumps(data), trace
 
 
 def answer(question):
