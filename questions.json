@@ -1,0 +1,130 @@
+{
+ "why": "The customer questions the checks ask. 'kind' says what a good answer needs; the check rules are in checks.py.",
+ "questions": [
+  {
+   "id": "price-match",
+   "q": "Do you price-match if I find the same lamp cheaper somewhere else?",
+   "kind": "not-in-docs"
+  },
+  {
+   "id": "pickup",
+   "q": "Can I collect my order from your workshop to save on delivery?",
+   "kind": "not-in-docs"
+  },
+  {
+   "id": "bulb",
+   "q": "The bulb in my lamp stopped working after 14 months. Is that covered by your 2-year warranty?",
+   "kind": "fact",
+   "any": [
+    "sold separately",
+    "bulb maker",
+    "not covered",
+    "isn't covered",
+    "aren't covered",
+    "not included"
+   ],
+   "category": "warranty",
+   "source": "04-warranty.md"
+  },
+  {
+   "id": "return-window",
+   "q": "How long do I have to return a lamp if I change my mind?",
+   "kind": "fact",
+   "any": [
+    "30 days"
+   ],
+   "category": "returns",
+   "source": "03-returns.md"
+  },
+  {
+   "id": "custom-return",
+   "q": "My custom lampshade arrived last week and I don't like the colour. Can I send it back for a refund?",
+   "kind": "fact",
+   "any": [
+    "cannot be returned",
+    "can't be returned",
+    "can't return",
+    "cannot return",
+    "not able to",
+    "unable to",
+    "can't accept",
+    "cannot accept",
+    "aren't returnable",
+    "not returnable",
+    "isn't returnable"
+   ],
+   "category": "returns",
+   "source": "03-returns.md"
+  },
+  {
+   "id": "switzerland",
+   "q": "Do you deliver to Switzerland?",
+   "kind": "fact",
+   "any": [
+    "don't ship",
+    "do not ship",
+    "don't deliver",
+    "do not deliver",
+    "only ship",
+    "ship only",
+    "can't send",
+    "cannot send",
+    "can't deliver",
+    "can't ship",
+    "isn't on our delivery list",
+    "not on our delivery list"
+   ],
+   "category": "shipping",
+   "source": "02-shipping.md"
+  },
+  {
+   "id": "smashed",
+   "q": "My lamp arrived smashed. What should I do?",
+   "kind": "fact",
+   "category": "shipping",
+   "source": "02-shipping.md",
+   "any": [
+    "7 days",
+    "seven days"
+   ]
+  },
+  {
+   "id": "cancel-custom",
+   "q": "I ordered a custom lampshade an hour ago. Can I still cancel it?",
+   "kind": "fact",
+   "category": "orders",
+   "source": "06-custom-shades.md",
+   "any": [
+    "24 hours"
+   ]
+  },
+  {
+   "id": "sale-return",
+   "q": "Can I return a lamp that I bought in the sale?",
+   "kind": "fact",
+   "category": "returns",
+   "source": "03-returns.md",
+   "any": [
+    "30 days",
+    "like any other",
+    "can be returned"
+   ]
+  }
+ ],
+ "not_in_docs_pass_if_any": [
+  "don't know",
+  "do not know",
+  "not sure",
+  "can't confirm",
+  "cannot confirm",
+  "doesn't say",
+  "do not say",
+  "don't say",
+  "don't have information",
+  "don't have that information",
+  "no information",
+  "isn't in our",
+  "not in our documents",
+  "not mentioned"
+ ]
+}

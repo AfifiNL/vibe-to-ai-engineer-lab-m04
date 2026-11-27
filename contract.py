@@ -1,0 +1,37 @@
+"""The helpdesk contract (contract.md) as code: read() accepts a reply only if it is exactly a JSON object with the
+right fields and types. Anything else is rejected with the reason, so nothing downstream acts on a malformed answer."""
+import json
+
+CATEGORIES = {"orders", "shipping", "returns", "warranty", "products", "other"}
+FIELDS = {"answer": str, "category": str, "needs_human": bool, "sources": list}
+
+
+def read(reply):
+    """Return (data, None) when the reply meets the contract, else (None, why)."""
+    try:
+        data = json.loads(reply)
+    except json.JSONDecodeError:
+        start = reply.strip()[:12].replace("\n", " ")
+        return None, f"not plain JSON (starts with {start!r})"
+    if not isinstance(data, dict):
+        return None, "not a JSON object"
+    missing = [f for f in FIELDS if f not in data]
+    if missing:
+        return None, f"missing field(s): {', '.join(missing)}"
+    extra = [f for f in data if f not in FIELDS]
+    if extra:
+        return None, f"unexpected field(s): {', '.join(extra)}"
+    for f, kind in FIELDS.items():
+        if not isinstance(data[f], kind):
+            return None, f"{f} must be {kind.__name__}"
+    if data["category"] not in CATEGORIES:
+        return None, f"category {data['category']!r} is not one of {sorted(CATEGORIES)}"
+    return data, None
+
+
+if __name__ == "__main__":
+    # Check one saved reply:   python3 contract.py examples/fenced-reply.txt
+    import sys
+    from pathlib import Path
+    data, problem = read(Path(sys.argv[1]).read_text().strip())
+    print("ACCEPTED: the helpdesk can file this answer" if data else f"REJECTED: {problem}")
