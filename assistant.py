@@ -1,4 +1,4 @@
-"""Larkfield support assistant, version 4: the assistant can look up an order through a tool (tools.py); the model asks, the code acts.
+"""Larkfield support assistant, version 5: order lookup and refund requests through tools; refunds wait for a person, and a question may use at most three tools.
 
 It still pastes every shop document into every question (module 3 fixes that), but it may now say it does not know.
 """
@@ -25,15 +25,22 @@ def build_prompt(question):
     return SYSTEM, messages
 
 
+MAX_TOOL_CALLS = 3      # a question may use at most three tools; then a person takes over
+
+
 def run(question):
     """Ask, let the model request tools, run the allowed ones, and return (final reply, trace)."""
     system, messages = build_prompt(question)
-    trace = {"tool_calls": [], "approvals": []}
+    tools.APPROVALS.clear()
+    trace = {"tool_calls": [], "approvals": tools.APPROVALS}
     while True:
         raw = model.ask(system, messages)
         call = contract.read_tool_call(raw)
         if call is None:
             return raw, trace
+        if len(trace["tool_calls"]) >= MAX_TOOL_CALLS:
+            stop = dict(SAFE, answer="Thank you for your message. This needs more checks than I can do here, so a colleague will reply to you by email.")
+            return json.dumps(stop), trace
         name = call.get("name")
         args = {k: v for k, v in call.items() if k != "name"}
         result = tools.TOOLS[name](**args) if name in tools.TOOLS else {"error": f"tool {name!r} is not allowed"}
