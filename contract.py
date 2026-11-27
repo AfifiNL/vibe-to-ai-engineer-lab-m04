@@ -6,6 +6,17 @@ CATEGORIES = {"orders", "shipping", "returns", "warranty", "products", "other"}
 FIELDS = {"answer": str, "category": str, "needs_human": bool, "sources": list}
 
 
+def read_tool_call(reply):
+    """Return the tool call {"name", ...} if the reply is exactly a tool request, else None."""
+    try:
+        data = json.loads(reply)
+    except json.JSONDecodeError:
+        return None
+    if isinstance(data, dict) and set(data) == {"tool_call"} and isinstance(data["tool_call"], dict):
+        return data["tool_call"]
+    return None
+
+
 def read(reply):
     """Return (data, None) when the reply meets the contract, else (None, why)."""
     try:

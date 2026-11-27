@@ -4,6 +4,10 @@ Every change to `prompts/support.md` raises its `version:` line and gets an entr
 `python3 check.py` prints for the new brief. The check fails when the brief no longer matches its entry, so a brief
 changed without a note cannot pass.
 
+## version 3 — 27 Nov 2026 — fingerprint 00f6373d425a
+- A tool section: to answer about an order, the assistant asks for lookup_order with exactly one JSON request, and
+  states only what the tool returned. The rule "never say you did something you cannot do" now names what it can do.
+
 ## module 3 — 27 Nov 2026 (the brief is unchanged, still version 2)
 - What changes is what the brief is sent with: only the document sections a question needs, picked by meaning (the
   model reads the section titles) and by keyword (BM25), at most four sections.

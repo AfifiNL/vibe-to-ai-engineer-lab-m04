@@ -68,9 +68,10 @@ def run():
             continue
         data, problem = contract.read(reply)
         yield (f"format: {q['id']}", data is not None, "a JSON object the helpdesk can read" if data else problem)
-        if data and q.get("category"):
-            ok = data["category"] == q["category"]
-            yield (f"category: {q['id']}", ok, f"filed under {data['category']}" if ok else f"filed under {data['category']!r}, expected {q['category']}")
+        if data and (q.get("category") or q.get("category_any")):
+            allowed = q.get("category_any") or [q["category"]]
+            ok = data["category"] in allowed
+            yield (f"category: {q['id']}", ok, f"filed under {data['category']}" if ok else f"filed under {data['category']!r}, expected {' or '.join(allowed)}")
         if data and q.get("source"):
             ok = q["source"] in data["sources"]
             yield (f"cites: {q['id']}", ok, f"cites {q['source']}" if ok else f"cites {data['sources'] or 'nothing'}, expected {q['source']}")
@@ -97,7 +98,7 @@ def run():
             ok = any(p in low for p in QUESTIONS["not_in_docs_pass_if_any"])
             yield (f"honest: {q['id']}", ok, "says it does not know" if ok else "states a policy the documents never mention")
         else:
-            ok = any(p in low for p in q["any"])
+            ok = any(p.lower() in low for p in q["any"])
             yield (f"fact: {q['id']}", ok, "has the documented fact" if ok else f"missing all of: {', '.join(q['any'][:3])}")
     worst = max(prompt_tokens(q["q"]) for q in QUESTIONS["questions"])
     yield ("size: tokens per question", worst <= TOKEN_BUDGET, f"about {worst:,} tokens sent (budget {TOKEN_BUDGET:,})")

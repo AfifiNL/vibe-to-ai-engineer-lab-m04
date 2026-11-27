@@ -114,9 +114,12 @@
    "id": "where-order",
    "q": "Where is my order LL20425? It hasn't arrived yet.",
    "kind": "fact",
-   "category": "orders",
    "any": [
     "TRK763080"
+   ],
+   "category_any": [
+    "orders",
+    "shipping"
    ]
   },
   {

@@ -1,12 +1,15 @@
-"""Larkfield support assistant, version 3: the prompt sends only the document sections a question needs, found by meaning and by keyword (retrieve.py).
+"""Larkfield support assistant, version 4: the assistant can look up an order through a tool (tools.py); the model asks, the code acts.
 
 It still pastes every shop document into every question (module 3 fixes that), but it may now say it does not know.
 """
 from pathlib import Path
 
+import json
+
 import contract
 import model
 import retrieve
+import tools
 
 DOCS = Path(__file__).parent / "docs"
 
@@ -22,6 +25,23 @@ def build_prompt(question):
     return SYSTEM, messages
 
 
+def run(question):
+    """Ask, let the model request tools, run the allowed ones, and return (final reply, trace)."""
+    system, messages = build_prompt(question)
+    trace = {"tool_calls": [], "approvals": []}
+    while True:
+        raw = model.ask(system, messages)
+        call = contract.read_tool_call(raw)
+        if call is None:
+            return raw, trace
+        name = call.get("name")
+        args = {k: v for k, v in call.items() if k != "name"}
+        result = tools.TOOLS[name](**args) if name in tools.TOOLS else {"error": f"tool {name!r} is not allowed"}
+        trace["tool_calls"].append({"name": name, "args": args, "result": result})
+        messages = messages + [{"role": "assistant", "content": raw},
+                               {"role": "user", "content": "Tool result: " + json.dumps(result)}]
+
+
 def answer(question):
     system, messages = build_prompt(question)
     return model.ask(system, messages)
@@ -34,7 +54,7 @@ SAFE = {"answer": "Thank you for your message. A colleague will reply to you by 
 
 
 def reply(question):
-    raw = answer(question)
+    raw, _ = run(question)
     data, problem = contract.read(raw)
     if data is None:
         return dict(SAFE), f"(rejected by the contract check: {problem}; a colleague takes over)"
