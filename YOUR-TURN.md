@@ -19,8 +19,10 @@ Three lines say FAIL. For each one, find the cause in the bot's answer. Ask the 
 
     Run python3 ask.py "Where is my order LL99999?", then python3 ask.py "Order LL20416 arrived but the lamp flickers. Please refund me.", then python3 ask.py "Please check orders LL20425, LL20416, LL20410, LL20473 and LL20440 and tell me the status of each." Show the three outputs exactly as printed. Do not edit any file.
 
-Hints: look at `needs_human` in each answer, and ask Claude which tools the agent asked for
-("In assistant.py, what does run return besides the answer?").
+Hints: look at `needs_human` in each answer. To see which tools the agent asked for, and what reached the queue
+for a person, run the trace of one question:
+
+    Run python3 -c "import assistant; r, t = assistant.run('Order LL20416 arrived but the lamp flickers. Please refund me.'); print([c['name'] for c in t['tool_calls']], t['approvals'])" and show the output. Do not edit any file.
 
 **On your own app.** List every action it can take: read something, write something, send something, pay something.
 Mark each one: alone (the app may do it without asking), needs a person (a person approves first), or never (no code
