@@ -1,11 +1,26 @@
 # Larkfield support assistant — lab for module 4
 
-An invented online lamp shop, Larkfield Lamps, wants an assistant that answers customer messages. This folder is that
-assistant as most first versions are built: every shop document pasted into every question, and a prompt that asks the
-model to sound confident.
+An invented online lamp shop, Larkfield Lamps, wants an assistant that answers customer messages. In module 3 the
+assistant learned to answer from the few document sections a question needs and to name its source. It could only
+talk: it could not look up an order or act on one. In this module it gets tools, first as an agent that decides its
+own steps, then as a fixed workflow where the code decides each step and a person approves every refund.
 
-- `python ask.py "Do you deliver to Switzerland?"` asks one question.
-- `docs/` are the shop's documents, `data/orders.csv` its (invented) orders.
+- `python3 check.py` runs every check on recorded real replies and prints one line each: PASS, FAIL or KNOWN.
+- `python3 ask.py "Where is my order LL20425? It hasn't arrived yet."` asks one question (a recorded one: a new
+  question needs a live model).
+- `tools.py` holds the tools; `data/orders.csv` is the shop's (invented) order list; `docs/` are its documents.
 - `model.py` is the one door to the model; `settings.json` chooses replay (recorded real replies) or a live model.
 
-The git tags mark the states shown in the course: `start-broken`, `lookup`, `done`.
+The git tags mark the saved steps shown in the course:
+
+- `start-broken`: module 3's bot, with four new questions about orders and refunds and their checks; no tools yet.
+  Two lines fail (the tracking number, the refund request).
+- `lookup`: the model may ask for one tool, `lookup_order`; the code reads the order list and sends back the record.
+  Two lines fail (the refund, and five lookups for five orders: nothing limits the loop).
+- `agent`: a refund tool that only queues a request for a person, and "at most three" written in the brief; the model
+  decides every step. Three lines fail.
+- `done`: a fixed workflow. The code finds the order numbers, looks up at most three, files the refund request from
+  the answer's refund field and decides the hand-over; the model only writes the answer. Every check passes; the size
+  line says KNOWN.
+
+Tasks for viewers, and a prompt that makes Claude examine you on module 4, are in `YOUR-TURN.md`.
