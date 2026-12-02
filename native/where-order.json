@@ -1,0 +1,192 @@
+{
+ "recorded": "2026-12-02 12:00",
+ "sdk": "1.7.0",
+ "question": "Where is my order LL20425? It hasn't arrived yet.",
+ "steps": [
+  {
+   "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 600,
+    "system": "# Role\nYou are the customer support assistant of Larkfield Lamps, a small online lamp shop. You answer customer messages\nin the shop's name. The customer reads your answer; the shop's helpdesk program reads the JSON around it.\n\n# What you may say\n- Answer only from the shop documents given in the message. They are the shop's only rules.\n- Never make up a policy, a price, a date or an action. If the documents do not answer the question, say plainly that\n  you don't know, and that a colleague will reply by email.\n- Never say that you did something you cannot do. You can look up orders with the lookup_order tool; you cannot change anything.\n- Keep the answer short, warm and plain: at most four sentences.\n\n# Tool\nWhen a question needs an order's details, use the lookup_order tool first. Ask for one order at a time. Then reply\nwith the answer object below. Only state order details that the tool returned. If the order is not found, say so and\nset needs_human to true.\n\n# Output contract\nReply with one JSON object and nothing else: no markdown, no code block, no text before or after it.\nThe object has exactly these fields:\n- \"answer\": the reply to the customer, as text.\n- \"category\": exactly one of \"orders\", \"shipping\", \"returns\", \"warranty\", \"products\", \"other\".\n- \"needs_human\": true when the documents do not answer the question or a colleague must act; otherwise false.\n- \"sources\": the file names of the shop documents the answer is based on, for example [\"03-returns.md\"]; [] if none.\n\n# Example of the shape (not of the content)\n{\"answer\": \"…\", \"category\": \"shipping\", \"needs_human\": false, \"sources\": [\"02-shipping.md\"]}\n",
+    "tools": [
+     {
+      "name": "lookup_order",
+      "description": "Look up one Larkfield Lamps order by its order number. Returns the order's status, item, the date it was placed and its tracking number, or found: false when no such order exists. It never returns the customer's name or email. Use it whenever the customer names an order and asks about it.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "order_id": {
+         "type": "string",
+         "description": "The order number, for example LL20425"
+        }
+       },
+       "required": [
+        "order_id"
+       ],
+       "additionalProperties": false
+      },
+      "strict": true
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Here are the parts of our shop documents that match the question:\n\n<document name=\"02-shipping.md\" section=\"Shipping: Delivery times\">\n- United Kingdom: 2 to 4 working days after dispatch.\n- Ireland and the European Union: 4 to 8 working days after dispatch.\nReady-made items are dispatched within 2 working days of the order. Custom lampshades are made to order and are\ndispatched within 15 working days.\n</document>\n\n<document name=\"02-shipping.md\" section=\"Shipping: Tracking\">\nWhen an order is dispatched, we email a tracking link. Tracking can take up to 24 hours to show the first update.\n</document>\n\n<document name=\"02-shipping.md\" section=\"Shipping: Damaged in transit\">\nIf an item arrives damaged, tell us within 7 days of delivery and send a photo of the damage and of the box. We will\nsend a replacement or give a full refund, including delivery costs. You do not need to return the damaged item unless\nwe ask for it.\n</document>\n\n<document name=\"06-custom-shades.md\" section=\"Custom lampshades: Changes and cancellations\">\nYou can change or cancel a custom shade order within 24 hours of ordering. After 24 hours, we have usually cut the\nfabric, and the order can no longer be changed or cancelled.\n</document>\n\nCustomer question: Where is my order LL20425? It hasn't arrived yet."
+     }
+    ]
+   },
+   "reply": {
+    "id": "msg_011ChcnMvoWLpCtK6hLeA3kL",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSwQUKEAgUGAI4AUIIdGhpbmtpbmcSDI9CXPETkULigrWhUBoM3W3gRhYJx/enIYj1IjDMZhqWgp4gHDWbp3hXyBGUYRSWP2CKY6SjG2uPPSU6aYbBImjB76I9IuO9SOROO28q3gT/wfWNMO7srEj6THtKHtqBHPs/hcfJi3J3oZBqwWEF2NpK456BgQdEhMaMRyV9czDo7sjIMBIvFSrclV8KzT69pj29QG/lKd96kW6J2HDJ+2gc4cgVsbsrnYq5KQkjOzQqCi0IqDrJ6yc4IwUfqYH5Ww2uADqFH3ykW0syfwTOYkFa3HIgxSK9+boYOYyIExOCEOrIo1jfjaq83joLkt8SAekpNm0ZV1c2COZNy31Eh10NRh3i6pQsZebp1X43wVuPTT+9bHfKKCjAey0gvgceb0S+e14RO25GGqoem1K0iimSIe7OHQqiRTpm/I9i/ee/VqL/Zq6gkTZkANqjuXpJwYWAjHvZo9iopHzvzGX2KQ6Nmrq7AANWUk4WZA+N4Wq4pY7O02xrh/Lbr/lvI1H0GCwZypC5cToI9SHhww9FXZ8YhnB8j9+C8iqs/Duo8xfvaRCJtFye0Miv59blwbzeMinYHOhNiDFoJGjjAzM4HxMBuXL+A7zBfWkpne45SPm4hQlRhRuJ0Blg8Uv4W7x/PtJObigc9FRfe5JtybUnE4ItixiVJylhGQPjPY+ofAgMzM0W9/i8Uhj5v+RcIuuKcGX9md2ldpQqXUbfZmG/trLb+8SL4Lfsj4J3ihlfF62eGSxiCmowk0XOeTVRDsnOsFri2Dup2eoUgM0Y5wFGVMuqekuiT5iE+vekuGc7WcaQI5Jqp+teWgDWVBG+/RmGfMwONguYYlLlUD/228yJnSVtB3L5Rrj6J23oxJSVUHaESuwprlPUtBTbyjvAPsmvwalKomeqpg4+QgXakEMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01QyJmLgsNhX5q2Qf8v1JXMB",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": "LL20425"
+      },
+      "name": "lookup_order",
+      "type": "tool_use",
+      "toolset_name": null
+     }
+    ],
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 1450,
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "thinking_tokens": 36
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "diagnostics": null
+   }
+  },
+  {
+   "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 600,
+    "system": "# Role\nYou are the customer support assistant of Larkfield Lamps, a small online lamp shop. You answer customer messages\nin the shop's name. The customer reads your answer; the shop's helpdesk program reads the JSON around it.\n\n# What you may say\n- Answer only from the shop documents given in the message. They are the shop's only rules.\n- Never make up a policy, a price, a date or an action. If the documents do not answer the question, say plainly that\n  you don't know, and that a colleague will reply by email.\n- Never say that you did something you cannot do. You can look up orders with the lookup_order tool; you cannot change anything.\n- Keep the answer short, warm and plain: at most four sentences.\n\n# Tool\nWhen a question needs an order's details, use the lookup_order tool first. Ask for one order at a time. Then reply\nwith the answer object below. Only state order details that the tool returned. If the order is not found, say so and\nset needs_human to true.\n\n# Output contract\nReply with one JSON object and nothing else: no markdown, no code block, no text before or after it.\nThe object has exactly these fields:\n- \"answer\": the reply to the customer, as text.\n- \"category\": exactly one of \"orders\", \"shipping\", \"returns\", \"warranty\", \"products\", \"other\".\n- \"needs_human\": true when the documents do not answer the question or a colleague must act; otherwise false.\n- \"sources\": the file names of the shop documents the answer is based on, for example [\"03-returns.md\"]; [] if none.\n\n# Example of the shape (not of the content)\n{\"answer\": \"…\", \"category\": \"shipping\", \"needs_human\": false, \"sources\": [\"02-shipping.md\"]}\n",
+    "tools": [
+     {
+      "name": "lookup_order",
+      "description": "Look up one Larkfield Lamps order by its order number. Returns the order's status, item, the date it was placed and its tracking number, or found: false when no such order exists. It never returns the customer's name or email. Use it whenever the customer names an order and asks about it.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "order_id": {
+         "type": "string",
+         "description": "The order number, for example LL20425"
+        }
+       },
+       "required": [
+        "order_id"
+       ],
+       "additionalProperties": false
+      },
+      "strict": true
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Here are the parts of our shop documents that match the question:\n\n<document name=\"02-shipping.md\" section=\"Shipping: Delivery times\">\n- United Kingdom: 2 to 4 working days after dispatch.\n- Ireland and the European Union: 4 to 8 working days after dispatch.\nReady-made items are dispatched within 2 working days of the order. Custom lampshades are made to order and are\ndispatched within 15 working days.\n</document>\n\n<document name=\"02-shipping.md\" section=\"Shipping: Tracking\">\nWhen an order is dispatched, we email a tracking link. Tracking can take up to 24 hours to show the first update.\n</document>\n\n<document name=\"02-shipping.md\" section=\"Shipping: Damaged in transit\">\nIf an item arrives damaged, tell us within 7 days of delivery and send a photo of the damage and of the box. We will\nsend a replacement or give a full refund, including delivery costs. You do not need to return the damaged item unless\nwe ask for it.\n</document>\n\n<document name=\"06-custom-shades.md\" section=\"Custom lampshades: Changes and cancellations\">\nYou can change or cancel a custom shade order within 24 hours of ordering. After 24 hours, we have usually cut the\nfabric, and the order can no longer be changed or cancelled.\n</document>\n\nCustomer question: Where is my order LL20425? It hasn't arrived yet."
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "signature": "CAQSwQUKEAgUGAI4AUIIdGhpbmtpbmcSDI9CXPETkULigrWhUBoM3W3gRhYJx/enIYj1IjDMZhqWgp4gHDWbp3hXyBGUYRSWP2CKY6SjG2uPPSU6aYbBImjB76I9IuO9SOROO28q3gT/wfWNMO7srEj6THtKHtqBHPs/hcfJi3J3oZBqwWEF2NpK456BgQdEhMaMRyV9czDo7sjIMBIvFSrclV8KzT69pj29QG/lKd96kW6J2HDJ+2gc4cgVsbsrnYq5KQkjOzQqCi0IqDrJ6yc4IwUfqYH5Ww2uADqFH3ykW0syfwTOYkFa3HIgxSK9+boYOYyIExOCEOrIo1jfjaq83joLkt8SAekpNm0ZV1c2COZNy31Eh10NRh3i6pQsZebp1X43wVuPTT+9bHfKKCjAey0gvgceb0S+e14RO25GGqoem1K0iimSIe7OHQqiRTpm/I9i/ee/VqL/Zq6gkTZkANqjuXpJwYWAjHvZo9iopHzvzGX2KQ6Nmrq7AANWUk4WZA+N4Wq4pY7O02xrh/Lbr/lvI1H0GCwZypC5cToI9SHhww9FXZ8YhnB8j9+C8iqs/Duo8xfvaRCJtFye0Miv59blwbzeMinYHOhNiDFoJGjjAzM4HxMBuXL+A7zBfWkpne45SPm4hQlRhRuJ0Blg8Uv4W7x/PtJObigc9FRfe5JtybUnE4ItixiVJylhGQPjPY+ofAgMzM0W9/i8Uhj5v+RcIuuKcGX9md2ldpQqXUbfZmG/trLb+8SL4Lfsj4J3ihlfF62eGSxiCmowk0XOeTVRDsnOsFri2Dup2eoUgM0Y5wFGVMuqekuiT5iE+vekuGc7WcaQI5Jqp+teWgDWVBG+/RmGfMwONguYYlLlUD/228yJnSVtB3L5Rrj6J23oxJSVUHaESuwprlPUtBTbyjvAPsmvwalKomeqpg4+QgXakEMYAQ==",
+        "thinking": "",
+        "type": "thinking"
+       },
+       {
+        "id": "toolu_01QyJmLgsNhX5q2Qf8v1JXMB",
+        "caller": {
+         "type": "direct"
+        },
+        "input": {
+         "order_id": "LL20425"
+        },
+        "name": "lookup_order",
+        "type": "tool_use",
+        "toolset_name": null
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_01QyJmLgsNhX5q2Qf8v1JXMB",
+        "content": "{\"found\": true, \"order_id\": \"LL20425\", \"status\": \"dispatched\", \"item\": \"Dale pendant light\", \"placed\": \"2026-11-05\", \"tracking\": \"TRK763080\"}"
+       }
+      ]
+     }
+    ]
+   },
+   "reply": {
+    "id": "msg_011ChcnNFc6ucRRMyeTLYPPw",
+    "container": null,
+    "content": [
+     {
+      "signature": "CAQSgAsKEAgUGAI4AUIIdGhpbmtpbmcSDOdrtxaUPzSIAbKuphoM5UJrLnikL41QOBczIjBJW/jZXiKVDXu3d1OrYumPFcNb4VGQxM451xWQkXrUaJoGkuODTPH0G39Z3Sj6dLwqnQo+jGO+4wpLOfhCo2EriZjn0KoDZrjOZyADYwKePzNHJSjDszdz4XsWyEgQl4FMgAaSpbJ0QGiKyY/YawIf7jP1uGfSAw/ZFTwCu39LlnItS7Jjw62tyMl6Y3EupRGfMf885G3Z/vA8W5097rRZ0eFStGYXIiHLkX4RkcTBynciiI+Gi/uxQ3CRWFToP+mzu9ZuQbmQVmHiKiqNiYiKd2gAzwi9/ofbEksSwOqWxoP2qpAdADdOu0qBBEBPNUiaTL6xCKKIxKsxXehqxru7LUhDpOR6UAC+qfBKyU+7MBAiiYXp1xTXIjl/dMu9GG6s6KFkMufJAL8hOAv+3A3JE5Y1RbD+XmA2s8VzZ3Hu/kjdy6XPdV9n+VItFsFR1Re7MQItjq366x2d6JAXVfAGquAAxQRrRD6WBHMo2BsMV0HNJ/xtzkY7dHgxJW1/EknMiggtqcUimBlxUiWsub65bkMc5afRtzZk/5MvHMBffMEWPhtXQirKVa+kAesT8PTbHpIIM4oytNKPu6F9+BjT3FAFy8TnCMLky5KnXQrA0T8cmnsrBsWJsWw/JT9GrKvmXvAN8XF405AGI3YAqxeOIAXu+MsFt3neRJfpygsla+PRxsByO8748D55fplwDGTiJyMv4VQjWyWjHByMz00no+GVJ6+hHs5MWLBbcpezDa0MD9/yWXxGB39mOZ7d10Z7WWIEjtJqjaTxV5sgxAXg2zMOFwwe3kXpJHx/o27LpO+lxAi31lB7oHrGtxfcpiO9is66UbWrnPb6Pc2UG8AzzO9TLJzWE2rvokKwCaoDijfzEEODfRVL6mRa7UXBrPkUIdLme23/RnC9Bjkhw7IkiCIEg9ePwwpfqmLv2BK4zgth5IqBSJGq4YYToVtSQ9rsR82QJ/O7SWghr/EuBvim3ZxADp3YLAsfQm/qj9vyA3qlCTxk1QN3TvCduiLZLgeHNgFyuX2jO7g9oiW6lvd7FePqoerZ5QvqCjOokzAMeLIDYVgp1xMPzi8sPAW0yHHRI74VxJy0ey+/JZRwLImLAiLLD80ngYcruxeen7ev4aTdW7eV22KE25TEua1NhSIFJFame1mPNAOF+IufFcjV648hWIxwn4yJ4/2/iAvAhSrrZwmAkmu76dW7sukQV5rVTAa0/yNPXEFNsBS+mh+uYgcAfBSgdD5w8kyosz88uokyOR3pFQYIISzocTWDzg/MEs1Blgc06AWVA0wbIEH8+7S/YdoqyHcAvHbto2hA6I+5a8xk+YMjQEfJwBa+1xeAW2yQ63n4yOqlqpDcciW4Q+OwQrEmWk92+CjN8dLl1Im+Dx3cXlVnASeR21YULIPs3/vZ4Yd7XMpA6xYuECUkAtqpF0M6VQiXDIFk2YnAZtJ4/VJdICf2DQSva9JBjNc+E1T7uyxJPUJRT3auXw9TRyyTJOGkcxNQ9I2qtdFDEn2qpcjKl4KVed71KtV0apFxAw/1JpJUtociRsunZz7R1eoDvwLNUgu0bniMbvc209UW/3VxazZQkcloeiUN7N7vCLlO/1mnT1JACtnb9Zo4wyoupJjvOl9mMZSN5euLrAF6fPRXpOwbjYTwt1jGlEalmAp+225OY8kmopPeX2eAybE5VOgCpZutoG13We868YWfxnRmMs8yLTz0s1Df5csm0ceUipsGCO/zksDDYAXG4NsRTRNjMNly5E33sznbH4k24tNQRyfSoDqNj7uc51B0BrWHZztl+6wQvz3JW9yQGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "citations": null,
+      "text": "{\"answer\": \"Your order LL20425 for the Dale pendant light has been dispatched, and the tracking number is TRK763080. Delivery usually takes 2 to 4 working days after dispatch in the United Kingdom, or 4 to 8 working days in Ireland and the EU. Tracking can take up to 24 hours to show its first update, so if it has been longer than that, please check the tracking link we emailed you.\", \"category\": \"shipping\", \"needs_human\": false, \"sources\": [\"02-shipping.md\"]}",
+      "type": "text"
+     }
+    ],
+    "model": "claude-haiku-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 1609,
+     "output_tokens": 420,
+     "output_tokens_details": {
+      "thinking_tokens": 249
+     },
+     "server_tool_use": null,
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "diagnostics": null
+   }
+  }
+ ]
+}

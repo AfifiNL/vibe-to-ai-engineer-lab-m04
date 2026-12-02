@@ -24,3 +24,14 @@ The git tags mark the saved steps shown in the course:
   line says KNOWN.
 
 Tasks for viewers, and a prompt that makes Claude examine you on module 4, are in `YOUR-TURN.md`.
+
+## Deep track D2: one real tool call (saved step `native-tool`)
+
+`native/where-order.json` holds one real tool call through the Anthropic API, recorded on 2 Dec 2026: module 4's
+question "Where is my order LL20425? It hasn't arrived yet.", the brief of the saved step `lookup` with its hand-made
+ticket form replaced by a real tool (`native/support-native.md`), and `lookup_order` defined as a tool. The model asked
+for the tool, this lab's code ran it and sent the result back, and the model wrote the answer: two requests.
+`python3 native/show.py tool|ask|result|answer|receipt` prints them with no key. `native/record.py` records them again
+(needs `pip install anthropic` and your own key in `ANTHROPIC_API_KEY`; never put a key in this folder). The lab's own
+assistant (`assistant.py`) and checks are unchanged.
+
